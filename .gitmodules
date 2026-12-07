@@ -1,0 +1,3 @@
+[submodule "XcodesKit"]
+	path = XcodesKit
+	url = https://github.com/XcodesOrg/XcodesKit.git
