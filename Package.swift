@@ -8,6 +8,7 @@ let package = Package(
     platforms: [.macOS(.v13)],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.8.2"),
+        .package(url: "https://github.com/mxcl/Path.swift", from: "1.0.0"),
         .package(path: "XcodesKit"),
     ],
     targets: [
@@ -17,6 +18,7 @@ let package = Package(
             name: "XcodesDocumentationDownloader",
             dependencies: [
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
+                .product(name: "Path", package: "Path.swift"),
                 .product(name: "XcodesKit", package: "XcodesKit"),
             ],
             swiftSettings: [

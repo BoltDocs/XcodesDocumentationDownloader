@@ -1,3 +1,4 @@
 [submodule "XcodesKit"]
 	path = XcodesKit
-	url = https://github.com/XcodesOrg/XcodesKit.git
+	url = https://github.com/BoltDocs/XcodesKit.git
+	branch = bolt/1.2.0
