@@ -23,19 +23,30 @@ struct XcodesDocumentationDownloader: AsyncParsableCommand {
             let service = DocumentationService()
             let documentation = try await service.downloadableDocumentation()
 
-            if variants == false {
-                for item in documentation {
-                    print("\(item.build)  \(xcodeDescription(for: item))")
-                }
-                return
+            let osVersionsByBuild = variants ? await osVersionsByBuild(for: documentation, service: service) : [:]
+            var headers = ["Build", "Identifier", "Xcode"]
+            if variants {
+                headers.append("macOS Variants")
             }
 
-            let osVersionsByBuild = await osVersionsByBuild(for: documentation, service: service)
-            let xcodeColumnWidth = documentation.map { xcodeDescription(for: $0).count }.max() ?? 0
+            var rows = [headers]
             for item in documentation {
-                let xcodeColumn = xcodeDescription(for: item).padding(toLength: xcodeColumnWidth, withPad: " ", startingAt: 0)
-                let variantsColumn = osVersionsByBuild[item.build].map { "macOS \($0.joined(separator: ", "))" } ?? "macOS variants unavailable"
-                print("\(item.build)  \(xcodeColumn)  \(variantsColumn)")
+                var row = [item.build, item.identifier, xcodeDescription(for: item)]
+                if variants {
+                    let variantsColumn = osVersionsByBuild[item.build].map { "macOS \($0.joined(separator: ", "))" } ?? "macOS variants unavailable"
+                    row.append(variantsColumn)
+                }
+                rows.append(row)
+            }
+
+            let widths = headers.indices.dropLast().map { column in
+                rows.map { $0[column].count }.max() ?? 0
+            }
+            for row in rows {
+                let columns = row.enumerated().map { column, value in
+                    column < widths.count ? value + String(repeating: " ", count: widths[column] - value.count) : value
+                }
+                print(columns.joined(separator: "  "))
             }
         }
 
